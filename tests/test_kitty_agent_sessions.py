@@ -85,9 +85,12 @@ with (
     ):
         with patch("sys.stdin", StringIO(json.dumps(event))), patch("sys.stdout", StringIO()):
             runpy.run_path(str(hooks / agent / "hook.py"), run_name="__main__")
-        assert publish.call_args.args[0] == [
+        expected = [
             "kitten", "@", "--to", "unix:/tmp/kitty-test", "set-user-vars", "--match", "id:42", variable
         ]
+        if agent == "claude" and event.get("hook_event_name") == "SessionEnd":
+            expected.append("claude_session")
+        assert publish.call_args.args[0] == expected
     publish.reset_mock()
     with patch.dict("os.environ", {"KITTY_WINDOW_ID": "-1"}):
         publisher["publish"]("claude", "Done")

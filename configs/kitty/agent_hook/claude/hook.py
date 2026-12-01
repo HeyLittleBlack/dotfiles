@@ -15,6 +15,7 @@ STATES = {
 
 
 if __name__ == "__main__":
-    event = read_event().get("hook_event_name")
-    if isinstance(event, str) and event in STATES:
-        publish("claude", STATES[event])
+    event = read_event()
+    name = event.get("hook_event_name")
+    if isinstance(name, str) and name in STATES and not event.get("agent_id"):
+        publish("claude", STATES[name], "" if name == "SessionEnd" else event.get("session_id"))

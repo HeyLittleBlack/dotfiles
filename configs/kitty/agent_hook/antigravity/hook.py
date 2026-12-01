@@ -23,7 +23,8 @@ def turn_status(event):
 
 
 if __name__ == "__main__":
-    state = turn_status(read_event())
+    event = read_event()
+    state = turn_status(event)
     if state is not None:
-        publish("antigravity", state)
+        publish("antigravity", state, event.get("conversationId"))
     print("{}")

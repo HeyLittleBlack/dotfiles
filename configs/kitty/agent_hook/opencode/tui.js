@@ -18,7 +18,7 @@ export default {
       const session = route.type === "session" ? route.sessionID : null
       if (session !== current) {
         current = session
-        publish("opencode", session && api.data.session.status(session) === "running" ? "Running" : "Ready")
+        publish("opencode", session && api.data.session.status(session) === "running" ? "Running" : "Ready", session)
       }
     }
 
@@ -33,7 +33,7 @@ export default {
     return () => {
       unsubscribe()
       clearInterval(poll)
-      publish("opencode", "")
+      publish("opencode", "", null)
     }
   },
 }

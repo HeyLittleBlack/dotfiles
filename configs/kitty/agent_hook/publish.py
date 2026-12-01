@@ -9,7 +9,19 @@ AGENT_KEYS = {"claude", "codex", "opencode", "pi", "antigravity"}
 STATUSES = {"Ready", "Running", "Done", "Failed", "Cancelled"}
 
 
-def publish(agent, status):
+def hook_ancestors():
+    # Hook runners may start a new process group. The interactive agent is still an ancestor.
+    rows = subprocess.check_output(["ps", "-A", "-o", "pid=,ppid="], text=True, timeout=1)
+    parents = dict(map(int, line.split()) for line in rows.splitlines() if line.strip())
+    pid = os.getppid()
+    owners = []
+    while pid > 1 and pid not in owners:
+        owners.append(pid)
+        pid = parents.get(pid, 0)
+    return owners
+
+
+def publish(agent, status, session=None, owner=None):
     address = os.environ.get("KITTY_LISTEN_ON", "")
     window_id = os.environ.get("KITTY_WINDOW_ID", "")
     if agent not in AGENT_KEYS or (status and status not in STATUSES):
@@ -20,11 +32,18 @@ def publish(agent, status):
     if status:
         variable += f"={status}"
     try:
+        variables = [variable]
+        if session is not None:
+            binding = f"{agent}_session"
+            if isinstance(session, str) and session:
+                owners = [int(owner)] if owner else hook_ancestors()
+                binding += "=" + json.dumps([owners, session], separators=(",", ":"))
+            variables.append(binding)
         subprocess.run(
-            ["kitten", "@", "--to", address, "set-user-vars", "--match", f"id:{window_id}", variable],
+            ["kitten", "@", "--to", address, "set-user-vars", "--match", f"id:{window_id}", *variables],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=2,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except (OSError, ValueError, subprocess.SubprocessError):
         # A missing pane or socket must not interrupt the agent.
         pass
 
@@ -38,5 +57,5 @@ def read_event():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 3:
+    if len(sys.argv) in (3, 5):
         publish(*sys.argv[1:])
