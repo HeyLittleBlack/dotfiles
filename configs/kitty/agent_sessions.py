@@ -21,6 +21,14 @@ AGENTS = {
     "antigravity-cli": "Antigravity",
 }
 
+CODEX_PROGRAM_STATES = {
+    "idle": "Ready",
+    "working": "Running",
+    "blocked": "Blocked",
+    "done": "Done",
+    "error": "Failed",
+}
+
 
 def agent_name(cmdline):
     if not cmdline:
@@ -45,11 +53,19 @@ def agent_sessions(os_windows):
                     agent = agent_name(process.get("cmdline", ()))
                     if agent and agent not in seen:
                         seen.add(agent)
+                        status = window.get("user_vars", {}).get(f"{agent.lower()}_turn_status")
+                        if agent == "Codex":
+                            for report in window.get("program_status", ()):
+                                if report.get("app") == "codex" and report.get("state") in CODEX_PROGRAM_STATES:
+                                    status = CODEX_PROGRAM_STATES[report["state"]]
+                                    break
+                        if status in ("Ready", "Running", "Blocked", "Done", "Failed", "Cancelled"):
+                            agent = f"{agent} [{status}]"
                         yield window["id"], agent, window["title"], process.get("cwd") or window["cwd"]
 
 
 def draw_session_row(screen, row, width, style, agent, title, cwd):
-    title_column = 17
+    title_column = 28
     cwd_column = title_column + min(42, max(14, (width - title_column) // 2))
     for column, end, value in (
         (2, title_column - 2, agent),

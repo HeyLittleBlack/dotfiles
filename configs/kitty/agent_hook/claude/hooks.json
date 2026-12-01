@@ -1,0 +1,59 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"${XDG_CONFIG_HOME:-$HOME/.config}/kitty/agent_hook/claude/hook.py\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"${XDG_CONFIG_HOME:-$HOME/.config}/kitty/agent_hook/claude/hook.py\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"${XDG_CONFIG_HOME:-$HOME/.config}/kitty/agent_hook/claude/hook.py\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"${XDG_CONFIG_HOME:-$HOME/.config}/kitty/agent_hook/claude/hook.py\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"${XDG_CONFIG_HOME:-$HOME/.config}/kitty/agent_hook/claude/hook.py\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

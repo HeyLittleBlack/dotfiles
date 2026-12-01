@@ -1,0 +1,25 @@
+{
+  "kitty-agent-status": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 -B \"${XDG_CONFIG_HOME:-$HOME/.config}/kitty/agent_hook/antigravity/hook.py\"",
+        "timeout": 3
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 -B \"${XDG_CONFIG_HOME:-$HOME/.config}/kitty/agent_hook/antigravity/hook.py\"",
+        "timeout": 3
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 -B \"${XDG_CONFIG_HOME:-$HOME/.config}/kitty/agent_hook/antigravity/hook.py\"",
+        "timeout": 3
+      }
+    ]
+  }
+}
