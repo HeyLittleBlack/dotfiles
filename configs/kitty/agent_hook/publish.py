@@ -11,7 +11,10 @@ STATUSES = {"Ready", "Running", "Done", "Failed", "Cancelled"}
 
 def hook_ancestors():
     # Hook runners may start a new process group. The interactive agent is still an ancestor.
-    rows = subprocess.check_output(["ps", "-A", "-o", "pid=,ppid="], text=True, timeout=1)
+    try:
+        rows = subprocess.check_output(["ps", "-A", "-o", "pid=,ppid="], text=True, timeout=1)
+    except (OSError, subprocess.SubprocessError):
+        return []
     parents = dict(map(int, line.split()) for line in rows.splitlines() if line.strip())
     pid = os.getppid()
     owners = []
@@ -37,7 +40,8 @@ def publish(agent, status, session=None, owner=None):
             binding = f"{agent}_session"
             if isinstance(session, str) and session:
                 owners = [int(owner)] if owner else hook_ancestors()
-                binding += "=" + json.dumps([owners, session], separators=(",", ":"))
+                if owners:
+                    binding += "=" + json.dumps([owners, session], separators=(",", ":"))
             variables.append(binding)
         subprocess.run(
             ["kitten", "@", "--to", address, "set-user-vars", "--match", f"id:{window_id}", *variables],

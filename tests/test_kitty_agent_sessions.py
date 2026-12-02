@@ -91,6 +91,9 @@ with (
         if agent == "claude" and event.get("hook_event_name") == "SessionEnd":
             expected.append("claude_session")
         assert publish.call_args.args[0] == expected
+    with patch("subprocess.check_output", side_effect=PermissionError):
+        publisher["publish"]("claude", "Running", "new-session")
+        assert publish.call_args.args[0][-2:] == ["claude_turn_status=Running", "claude_session"]
     publish.reset_mock()
     with patch.dict("os.environ", {"KITTY_WINDOW_ID": "-1"}):
         publisher["publish"]("claude", "Done")
